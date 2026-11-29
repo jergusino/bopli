@@ -103,8 +103,20 @@
  },
  {
   "i": 18,
-  "text": "Bop-lee is coming to iPhone. Join the waitlist. Link in bio.",
+  "text": "Bop-lee is coming to iPhone and Android.",
   "start": 38.37,
-  "end": 42.341
+  "end": 40.525
+ },
+ {
+  "i": 19,
+  "text": "Join the waitlist.",
+  "start": 40.825,
+  "end": 41.808
+ },
+ {
+  "i": 20,
+  "text": "Link in bio.",
+  "start": 42.058,
+  "end": 42.927
  }
 ]

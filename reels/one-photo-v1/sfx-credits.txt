@@ -1,0 +1,40 @@
+# Sound effects used (all CC0, by Kenney, www.kenney.nl). Paths are inside these GitHub mirrors:
+# Calinou/kenney-interface-sounds, Boyquotes/kenney-impact-sounds-for-godot, zuujis-cc0/opengameart-kenney-sound-effect
+boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_punch_medium_002.ogg
+boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_000.ogg
+boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_001.ogg
+boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_002.ogg
+boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_wood_heavy_002.ogg
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_001.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_002.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_003.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_005.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/close_003.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/confirmation_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_001.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_002.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_003.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/glass_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_002.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_005.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_006.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_007.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/minimize_005.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/pluck_001.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/pluck_002.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/scratch_004.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/switch_003.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_001.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_002.wav
+calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_004.wav
+zuujis-cc0/opengameart-kenney-sound-effect/50-rpg-sound-effects/RPGsounds_Kenney/OGG/metalLatch.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-place-2.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-1.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-2.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-3.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-5.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-7.ogg
+zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/chips-stack-3.ogg

@@ -1,4 +1,4 @@
-# Bopli reel — "One photo" (v1)
+# Bopli reel — "One photo" (v2)
 
 Remake of a reference reel (t1mline, "Claude as a director", 60 s, 16:9).
 Same story shape, rewritten for Bopli. Format: 9:16, 1080×1920, ~50 s, English VO.
@@ -14,7 +14,7 @@ Same story shape, rewritten for Bopli. Format: 9:16, 1080×1920, ~50 s, English 
 | 5 | "SAME AI, different DIRECTOR." | "SAME MILES, way CLOSER." |
 | 6 | Proof: "made with that exact skill" | Proof: mom's home screen, 8:02, you with your coffee |
 | 7 | 75 % skill / 25 % you | 1 second Bopli / 86,399 seconds you |
-| 8 | CTA: comment, first 100 free | CTA: coming to iPhone, join the waitlist, link in bio |
+| 8 | CTA: comment, first 100 free | CTA: coming to iPhone and Android, join the waitlist, link in bio |
 
 ## Voiceover
 
@@ -35,7 +35,9 @@ Same story shape, rewritten for Bopli. Format: 9:16, 1080×1920, ~50 s, English 
 15. Mom's home screen, 8:02. You, with your coffee.
 16. Bopli takes one second.
 17. The other 86,399? You just live your day.
-18. Bopli is coming to iPhone. Join the waitlist — link in bio.
+18. Bopli is coming to iPhone and Android.
+19. Join the waitlist.
+20. Link in bio.
 
 ## Concept
 
@@ -55,17 +57,18 @@ Small elements, big white ground. Hard-cut bursts only on the chat bubbles and t
 - 01 SNAP · 02 WIDGET · 03 ALL DAY
 - SAME MILES, / way CLOSER.
 - 1 s BOPLI · 86,399 s YOU
-- Bopli · Coming to iPhone · Join the waitlist · bopli.jergusino.com
+- Bopli · Coming to iPhone and Android · Join the waitlist · bopli.jergusino.com
 
 ## Production
 
-- **Render:** `reel-one-photo-v1.mp4`, 1080×1920, 30 fps, H.264 + AAC, loudness −14 LUFS.
+- **Render:** `reel-one-photo-v2.mp4`, 1080×1920, 30 fps, H.264 + AAC, loudness −14 LUFS.
 - **Composition:** `src/comp.html`, one HTML file where every frame is `__seek(t)`. Captured with
   Playwright at 120 fps (`src/render.js`), 2-of-4 frame blend = 180° shutter motion blur, out at 30 fps.
 - **Voiceover:** Kokoro TTS (open model, voice `af_heart`, speed 1.05), `src/vo.py`. "Bopli" is spelled
-  `Bop-lee` for the TTS so it says BOP-lee. Timings in `vo-timings-v1.json`.
-- **Sound:** `src/score.py`, all synthesised (no third-party music): C–Am–F–G bed at 96 bpm, ducked under
-  the VO, silence before "One photo", plus pops, whooshes, stamp thud, shutter, ticks.
+  `Bop-lee` for the TTS so it says BOP-lee. Timings in `vo-timings-v2.json`.
+- **Sound:** `src/score.py`. No music. Recorded CC0 sound effects from Kenney packs (interface, impact,
+  casino, RPG), placed on the picture's cues with gain and pan only: no synthesis, no reverb.
+  Full list in `sfx-credits.txt`. No phone-ring recording was available, so the call has no ring sound.
 - **Photos:** Adobe Stock, free tier, licensed on the Adobe account:
   569336104 (you, selfie with coffee), 156878050 (Marek, Naples), 485090004 (Tomas), 327236062 (mom).
 - **Brand:** app icon = white fish on `#6CC4F4`; text accent and button `#1D7CF2`; Nunito.
@@ -75,8 +78,8 @@ Small elements, big white ground. Hard-cut bursts only on the chat bubbles and t
 What if your family could see you all day — without one more "all good?" text?
 
 Bopli: one photo in the morning. It sits on your family's home screen all day.
-Coming to iPhone. Join the waitlist — link in bio.
+Coming to iPhone and Android. Join the waitlist — link in bio.
 
 Send this to someone who lives far from home.
 
-#bopli #longdistancefamily #homescreenwidget #iphonewidget #familytime
+#bopli #longdistancefamily #homescreenwidget #familytime

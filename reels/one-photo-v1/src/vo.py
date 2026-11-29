@@ -21,7 +21,9 @@ L=[("What if your mom could see you... all day?",.35),
 ("Mom's home screen, eight oh two. You, with your coffee.",.6),
 ("Bop-lee takes one second.",.3),
 ("The other eighty-six thousand, three hundred and ninety-nine? You just live your day.",.8),
-("Bop-lee is coming to iPhone. Join the waitlist. Link in bio.",.6)]
+("Bop-lee is coming to iPhone and Android.",.3),
+("Join the waitlist.",.25),
+("Link in bio.",.6)]
 k=Kokoro(T+'kokoro-v1.0.onnx',T+'voices-v1.0.bin')
 sr=24000; buf=[np.zeros(int(.4*sr))]; t=.4; meta=[]
 for i,(txt,p) in enumerate(L):
