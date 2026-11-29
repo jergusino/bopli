@@ -37,6 +37,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#fff;font-family
 </style></head>
 <body>
 <div id="stage"><div id="cam"></div><div id="flash"></div></div>
+<script src="warp.js"></script>
 <script>
 // ---------- math ----------
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -93,8 +94,8 @@ const WORDS=[
  ['like being in the room.',23.62,25.25,540,250,70,'var(--ink)'],
  ['SAME MILES APART.',25.45,27.55,540,640,92,'var(--ink)'],
  ['WAY CLOSER.',26.45,27.55,540,1330,136,'var(--blue)'],
- ["Mom's home screen",28.05,31.35,540,250,64,'var(--muted)'],
- ['8:02 am',28.55,31.35,540,340,96,'var(--ink)'],
+ ["Mom's home screen",28.05,31.35,540,225,64,'var(--muted)'],
+ ['8:02 am',28.55,31.35,540,310,96,'var(--ink)'],
  ['BOPLI',31.55,38.15,140,850,34,'var(--blue)'],
  ['1 s',31.6,38.15,140,925,76,'var(--blue)'],
  ['YOU',33.2,38.15,560,850,34,'var(--ink)'],
@@ -204,7 +205,7 @@ function phoneP(t){
     return {x,y,s,o,scene:2};
   }
   if(t>=27.55&&t<32.2){
-    let s=lerp(1.02,1.12,E.expoOut(inv(t,27.6,28.3))), o=inv(t,27.6,27.85), y=1040;
+    let s=lerp(.98,1.06,E.expoOut(inv(t,27.6,28.3))), o=inv(t,27.6,27.85), y=990;
     y+=1500*E.expoIn(inv(t,31.38,31.95));
     return {x:540,y,s,o,scene:3};
   }
@@ -238,22 +239,24 @@ function tileState(t){
 }
 
 // ---------- camera ----------
+// authored frame -> screen: x' = 510 + .82(x-540), y' = 240 + .82(y-220)
+const SAFE={k:.82,x:510-.82*540,y:240-.82*220};
 function camera(t){
-  let s=1,fx=540,fy=960,sx=0,sy=0;
+  let s=1,fx=540,fy=960,ay=960,sx=0,sy=0;
   const shake=(t0,a)=>{const d=t-t0;if(d>0&&d<.6){sx+=a*Math.exp(-8*d)*Math.sin(d*70);sy+=a*.7*Math.exp(-8*d)*Math.cos(d*55)}};
   shake(7.58,7);shake(8.22,7);shake(8.86,7);shake(9.82,22);shake(21.15,9);shake(40.95,5);
   // slow push on proof scene, focus on the widget
-  const pp=E.sineInOut(inv(t,28.3,31.4));s*=lerp(1,1.08,pp);fy=lerp(960,760,pp);
+  const pp=E.sineInOut(inv(t,28.3,31.4));s*=lerp(1,1.06,pp);if(pp>0){fy=ay=700}   // zoom in place on the widget
   // gentle settle-in on hook
   s*=lerp(1.04,1,E.cubicOut(inv(t,0,2.4)));
   // tiny hand float, zero in holds
   const hand=inv(t,5.3,9.7)+inv(t,19.1,21.2)*(1-inv(t,21.2,21.5));
   sx+=hand*4*Math.sin(t*1.3);sy+=hand*3*Math.sin(t*1.7+1);
-  cam.style.transform=`translate(${540+sx}px,${960+sy}px) scale(${s}) translate(${-fx}px,${-fy}px)`;
+  cam.style.transform=`translate(${SAFE.x}px,${SAFE.y}px) scale(${SAFE.k}) translate(${540+sx}px,${ay+sy}px) scale(${s}) translate(${-fx}px,${-fy}px)`;
 }
 
 // ---------- seek ----------
-window.__seek=function(t){
+function seekA(t){
   camera(t);words(t);
 
   // hook bubble + strike
@@ -361,7 +364,10 @@ window.__seek=function(t){
   // end card
   {const d=t-38.4;put(mascot,540,640+Math.sin(t*2.2)*6*inv(t,39,39.5),spring(d,10,.35),d>0?1:0,Math.sin(t*1.6)*3*inv(t,39,39.5))}
 };
-window.__T=45.5;
+const WARP=window.WARP||[[0,0],[45.5,45.5]];
+function warp(t){for(let j=0;j<WARP.length-1;j++){const [a0,b0]=WARP[j],[a1,b1]=WARP[j+1];if(t<=a1||j===WARP.length-2)return b0+(b1-b0)*clamp((t-a0)/(a1-a0))}return t}
+window.__seek=t=>seekA(warp(t));
+window.__T=window.__T||45.5;
 window.__ready=document.fonts.ready.then(()=>Promise.all([...['../assets/you.jpg','../assets/mom.jpg','../assets/friend-naples.jpg','../assets/friend-home.jpg','fish-white.png']].map(s=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=s}))));
 const qs=new URLSearchParams(location.search);
 if(qs.has('t'))window.__ready.then(()=>__seek(parseFloat(qs.get('t'))));

@@ -3,7 +3,13 @@
 # loudness-matched (RMS of its loud part), then given a gain and a pan.
 import sys, json, subprocess, numpy as np, soundfile as sf, io
 from scipy.signal import resample_poly
-SR=48000; T=45.5; N=int(T*SR)
+SR=48000
+# cue times below are in the authored animation timeline; warp.json maps them to real (VO) time
+K=json.load(open('warp.json')); T=K[-1][0]; N=int(T*SR)
+def real(b):
+    for (a0,b0),(a1,b1) in zip(K,K[1:]):
+        if b<=b1: return a0+(a1-a0)*(b-b0)/(b1-b0)
+    return K[-1][0]
 LIB=sys.argv[1] if len(sys.argv)>1 else '/home/user/sfxcand/soundkit-mp3'
 CAT={c['name']:c for c in json.load(open(LIB+'/catalog.json'))}
 _c={}
@@ -19,7 +25,7 @@ mix=np.zeros((N,2)); used={}
 def hit(t,name,db=0.,pan=0.):
     """place sound so its hit point lands at t; db relative to the matched level"""
     x=S(name)*10**(db/20); used[name]=used.get(name,0)+1
-    i=int((t-CAT[name]['sync']/1000)*SR)
+    i=int((real(t)-CAT[name]['sync']/1000)*SR)
     if i<0: x=x[-i:]; i=0
     x=x[:max(0,N-i)]
     l=np.cos((pan+1)*np.pi/4)*1.41; r=np.sin((pan+1)*np.pi/4)*1.41
@@ -70,13 +76,13 @@ while tk<35.1:                                                                  
 hit(35.12,'glass-3',-6)
 # --- end card
 hit(38.20,'air-whoosh',5)                                                           # sliver -> button
-hit(38.42,'bubble-pop-ui-tap',2); hit(38.42,'crystalline-shimmer-sting',-8)         # icon + logo sting
+hit(38.42,'bubble-pop-ui-tap',-2); hit(38.42,'crystalline-shimmer-sting',-12)         # icon + logo sting
 hit(40.92,'mouse-click-crisp',-1)                                                    # button press
 
 # --- VO on top
 vo,sr=sf.read('vo.wav'); vo=resample_poly(vo,2,1) if sr==24000 else vo
 vo=vo/np.max(np.abs(vo))*.8; V=np.zeros(N); V[:len(vo)]=vo[:N]
-mix=mix*0.9+np.stack([V,V],1)
+mix=mix*0.57+np.stack([V,V],1)   # sfx about 4 dB lower than v3
 mix/=np.max(np.abs(mix))/.85
 sf.write('mix.wav',mix,SR,subtype='PCM_24')
 with open('sfx-used.txt','w') as f:
