@@ -1,0 +1,370 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Bopli reel one photo</title>
+<style>
+@font-face{font-family:N;src:url(nunito.woff2) format('woff2');font-weight:200 1000}
+:root{--sky:#6CC4F4;--blue:#1D7CF2;--blue-d:#1559C0;--blue-l:#DDEBFF;--ink:#3C3C3C;--muted:#8E8E8E;--line:#E5E5E5;--red:#EA2B2B;--navy:#1B2B4B;--sun:#FFC93C}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff;font-family:N,system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#fff}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.a{position:absolute;left:0;top:0;visibility:hidden}
+.w{white-space:nowrap;font-weight:900;letter-spacing:-.015em;line-height:1}
+.bub{background:#EEF0F3;border-radius:34px;padding:18px 28px;font-weight:800;font-size:36px;white-space:nowrap;color:var(--ink)}
+.bub small{display:block;font-size:22px;color:var(--muted);font-weight:800;margin-bottom:4px;letter-spacing:.02em}
+.bub.big{font-size:84px;padding:28px 52px;border-radius:60px;box-shadow:0 18px 40px rgba(27,43,75,.18);background:#fff;border:4px solid #E3E6EB}
+.bub.me{background:var(--blue);color:#fff}
+.ph{background-size:cover;background-repeat:no-repeat}
+/* phone */
+#phone{width:560px;height:1140px;border-radius:84px;border:14px solid #1E2230;overflow:hidden;box-shadow:0 40px 80px rgba(27,43,75,.22)}
+#phone .wall{position:absolute;inset:0}
+#phone .stat{position:absolute;left:44px;top:26px;font-weight:900;font-size:30px;color:#1B2B4B}
+#phone .island{position:absolute;left:50%;top:20px;width:150px;height:42px;margin-left:-75px;border-radius:21px;background:#111}
+#phone .ic{position:absolute;width:100px;height:100px;border-radius:26px;background:rgba(255,255,255,.75)}
+#phone .dock{position:absolute;left:20px;right:20px;bottom:20px;height:136px;border-radius:44px;background:rgba(255,255,255,.45)}
+#phone .fw{position:absolute;width:230px;height:220px;border-radius:40px;overflow:hidden}
+.chip{position:absolute;left:18px;bottom:16px;background:rgba(255,255,255,.92);border-radius:20px;padding:6px 14px;font-weight:900;font-size:22px;color:var(--ink);white-space:nowrap}
+#tile{overflow:hidden;background:var(--sky)}
+#tile .fish{position:absolute;left:50%;top:50%;width:64%;transform:translate(-50%,-50%)}
+#tile .fish img,.appicon img{display:block;width:100%}
+.appicon{background:var(--sky);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(27,43,75,.18)}
+#tile .photo{position:absolute;inset:0;background-size:cover;background-position:50% 28%}
+#tile .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:46px;letter-spacing:.07em;white-space:nowrap}
+#tile .chip{font-size:30px;left:22px;bottom:22px;padding:8px 18px;border-radius:24px}
+#stamp{border:12px solid var(--red);color:var(--red);border-radius:28px;padding:18px 36px;font-size:118px;background:rgba(255,255,255,.92)}
+#card{width:880px;height:760px;border-radius:56px;border:4px solid var(--line);background:#fff}
+#flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.ring{border:6px solid var(--blue);border-radius:50%}
+</style></head>
+<body>
+<div id="stage"><div id="cam"></div><div id="flash"></div></div>
+<script>
+// ---------- math ----------
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const inv=(t,a,b)=>clamp((t-a)/(b-a));
+const E={
+  expoOut:p=>p>=1?1:1-Math.pow(2,-10*p),
+  expoIn:p=>p<=0?0:Math.pow(2,10*p-10),
+  expoInOut:p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2,
+  sineInOut:p=>-(Math.cos(Math.PI*p)-1)/2,
+  backOut:p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)},
+  cubicOut:p=>1-Math.pow(1-p,3),
+};
+// damped spring 0->1
+const spring=(dt,k=11,z=.32)=>dt<=0?0:1-Math.exp(-z*k*dt)*Math.cos(k*Math.sqrt(1-z*z)*dt);
+// decaying wobble, 0 at rest
+const wob=(dt,f=14,d=7)=>dt<=0?0:Math.exp(-d*dt)*Math.sin(f*dt);
+const R=(x,y,w,h,r)=>({x,y,w,h,r});
+const mixR=(a,b,p)=>({x:lerp(a.x,b.x,p),y:lerp(a.y,b.y,p),w:lerp(a.w,b.w,p),h:lerp(a.h,b.h,p),r:lerp(a.r,b.r,p)});
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixC=(a,b,p)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],p))).join(',')})`};
+
+// ---------- dom ----------
+const cam=document.getElementById('cam');
+function el(html,cls='a'){const d=document.createElement('div');d.className=cls;d.innerHTML=html;cam.appendChild(d);return d}
+function put(e,x,y,s=1,o=1,r=0){
+  if(o<=0.002){e.style.visibility='hidden';return}
+  e.style.visibility='visible';e.style.opacity=o;
+  e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${s})`;
+}
+function rect(e,q,o=1){ // rect element by center/size
+  if(o<=0.002){e.style.visibility='hidden';return}
+  e.style.visibility='visible';e.style.opacity=o;
+  e.style.width=q.w+'px';e.style.height=q.h+'px';e.style.borderRadius=q.r+'px';
+  e.style.transform=`translate(${q.x-q.w/2}px,${q.y-q.h/2}px)`;
+}
+const FISH=`<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><path d="M108 46C97 27 82 16 64 16C48 16 37 25 29 37L12 23C8 20 3 23 5 28L16 52L5 76C3 81 8 84 12 81L29 67C37 79 48 88 64 88C82 88 97 77 108 58Q112 52 108 46Z" fill="#1D7CF2" stroke="#1D7CF2" stroke-width="8" stroke-linejoin="round"/><circle cx="75" cy="44" r="13" fill="#fff"/><circle cx="79" cy="45" r="7" fill="#1B2B4B"/></svg>`;
+const FISHW=FISH.replace(/#1D7CF2/g,'#fff').replace('fill="#fff"/><circle','fill="#1D7CF2"/><circle');
+
+// ---------- kinetic words: [text, tIn, tOut, x, y, size, color, weight] ----------
+const WORDS=[
+ ['What if',.42,2.58,540,470,84,'var(--muted)'],
+ ['your mom',.74,2.58,540,590,124,'var(--ink)'],
+ ['could see you',1.08,2.58,540,720,84,'var(--ink)'],
+ ['all day?',1.86,2.62,540,1440,150,'var(--blue)'],
+ ['right on her',3.72,5.25,540,250,64,'var(--muted)'],
+ ['home screen.',3.98,5.25,540,340,96,'var(--ink)'],
+ ['NO PERFECT TEXT.',11.33,14.9,540,470,96,'var(--ink)'],
+ ['The difference?',17.32,19.05,540,760,72,'var(--muted)'],
+ ['ONE PHOTO.',18.16,19.05,540,1250,140,'var(--blue)'],
+ ['01 · SNAP',19.12,20.36,540,300,84,'var(--ink)'],
+ ['02 · WIDGET',20.42,21.78,540,300,84,'var(--ink)'],
+ ['03 · ALL DAY',21.82,23.55,540,280,84,'var(--ink)'],
+ ['like being in the room.',23.62,25.25,540,250,70,'var(--ink)'],
+ ['SAME MILES APART.',25.45,27.55,540,640,92,'var(--ink)'],
+ ['WAY CLOSER.',26.45,27.55,540,1330,136,'var(--blue)'],
+ ["Mom's home screen",28.05,31.35,540,250,64,'var(--muted)'],
+ ['8:02 am',28.55,31.35,540,340,96,'var(--ink)'],
+ ['BOPLI',31.55,38.15,140,850,34,'var(--blue)'],
+ ['1 s',31.6,38.15,140,925,76,'var(--blue)'],
+ ['YOU',33.2,38.15,560,850,34,'var(--ink)'],
+ ['you just live your day.',35.7,38.15,540,1460,64,'var(--muted)'],
+ ['Bopli',38.55,99,540,880,160,'var(--blue)'],
+ ['Coming to iPhone',39.05,99,540,1000,56,'var(--muted)'],
+ ['link in bio',41.5,99,540,1440,52,'var(--ink)'],
+ ['bopli.jergusino.com',41.7,99,540,1510,36,'var(--muted)'],
+].map(w=>{const e=el(w[0],'a w');e.style.zIndex=40;e.style.fontSize=w[5]+'px';e.style.color=w[6];if(w[3]<300){e.style.textAlign='left'}return {e,w}});
+function words(t){
+  for(const {e,w} of WORDS){
+    const [,a,b,x,y]=w;
+    const p=inv(t,a,a+.36), q=inv(t,b,b+.2);
+    if(t<a||t>b+.2){put(e,x,y,1,0);continue}
+    const s=lerp(.6,1,E.backOut(p))*(1+.12*q), o=Math.min(1,p*3)*(1-q);
+    // left-anchored words (x<300): keep left edge at 80
+    const xx = x<300 ? 80+e.offsetWidth/2 : x;
+    put(e,xx,y-24*E.cubicOut(q)+18*(1-E.cubicOut(p)),s,o);
+  }
+}
+
+// ---------- hook bubble with strike ----------
+const hb=el('<small>MOM</small>hey, how are you?','a bub big');hb.style.fontSize='60px';
+const strike=el('','a');strike.style.cssText+='height:12px;background:var(--red);border-radius:6px';
+
+// ---------- chat wall ----------
+const WALL=[
+ ['SIS','hello??',300,250,5.42,-3],['MOM','miss you',820,330,5.55,2],
+ ['MOM','how are you?',230,450,5.66,-2],['DAD','all good there??',790,560,5.83,3],
+ ['GRANDMA','did you eat?',240,680,5.92,-3],['AUNT EVA','send a pic!!',860,800,6.08,2],
+ ['MOM','call me when you can',225,900,6.2,-1],['DAD','you ok?',890,1010,6.31,3],
+ ['SIS','mom says call her',235,1120,6.47,-2],['GRANDMA','are you warm enough?',815,1235,6.6,2],
+ ['MOM','??',170,1340,6.7,-4],['DAD',"how's the weather",850,1450,6.86,1],
+ ['MOM','all good?',250,1550,7.0,-2],['AUNT EVA',"pics or it didn't happen",680,1660,7.16,2],
+].map(b=>({e:el(`<small>${b[0]}</small>${b[1]}`,'a bub'),b}));
+const BIG=[['How are you?',480,790,-4,7.58],['All good?',610,975,3,8.22],['Send a pic!',500,1160,-2,8.86]]
+ .map(b=>({e:el(b[0],'a bub big'),b}));
+const stamp=el('WRONG QUESTION','a w');stamp.id='stamp';stamp.style.zIndex=60;BIG.forEach(b=>b.e.style.zIndex=50);WALL.forEach(b=>b.e.style.zIndex=2);
+
+// ---------- chat card + call ----------
+const card=el('','a');card.id='card';
+const chead=el(`<div style="display:flex;align-items:center;gap:20px"><div class="ph" style="width:76px;height:76px;border-radius:50%;background-image:url(../assets/mom.jpg);background-position:48.6% 10%;background-size:420%"></div><div style="font-weight:900;font-size:42px">Mom</div></div>`,'a');
+const input=el('<span class="it"></span><span class="caret" style="display:inline-block;width:4px;height:44px;background:var(--blue);vertical-align:middle;margin-left:4px"></span>','a w');
+input.style.cssText+='width:780px;height:100px;border-radius:50px;background:#F2F3F5;font-size:42px;font-weight:800;padding:28px 40px;color:var(--ink)';
+const mine=el('all good','a bub me');mine.style.fontSize='48px';
+const okb=el('ok','a bub');okb.style.fontSize='48px';
+const readl=el('Read 8:41','a w');readl.style.cssText+='font-size:26px;color:var(--muted);font-weight:800';
+const cav=el('','a ph');cav.style.cssText+='width:240px;height:240px;border-radius:50%;background-image:url(../assets/mom.jpg);background-position:48.7% 11%;background-size:440%';
+const rings=[0,1,2].map(()=>{const r=el('','a ring');r.style.width=r.style.height='240px';return r});
+const cname=el('Mom','a w');cname.style.fontSize='66px';
+const cstat=el('calling…','a w');cstat.style.cssText+='font-size:42px;color:var(--muted);font-weight:800';
+const endb=el(`<svg viewBox="0 0 24 24" width="70" height="70" style="transform:rotate(135deg)"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`,'a');
+endb.style.cssText+='display:flex;align-items:center;justify-content:center;background:var(--red)';
+
+// ---------- phone ----------
+const phone=el(`<div class="wall"></div><div class="island"></div><div class="stat">7:30</div>`,'a');phone.id='phone';phone.style.zIndex=10;
+const wall=phone.querySelector('.wall'), stat=phone.querySelector('.stat');
+// icons: inner coords (phone local minus 14px border)
+const icons=[];
+const ICOL=['#FFD166','#8BD3A8','#F7A1A1','#B9A7F5','#9AD0F5','#FFB385','#C7E58A','#F5A3D2'];
+for(let row=0;row<3;row++)for(let c=0;c<4;c++){
+  const d=document.createElement('div');d.className='ic';
+  d.style.left=(30+c*124)+'px';d.style.top=(548+row*134)+'px';
+  d.style.background=ICOL[(row*4+c)%8];d.style.opacity=.85;phone.appendChild(d);icons.push({d,row});
+}
+const dock=document.createElement('div');dock.className='dock';phone.appendChild(dock);
+for(let c=0;c<4;c++){const d=document.createElement('div');d.className='ic';d.style.left=(46+c*118)+'px';d.style.bottom='38px';d.style.top='auto';d.style.background='rgba(255,255,255,.85)';phone.appendChild(d)}
+const fw1=document.createElement('div');fw1.className='fw ph';fw1.style.cssText+='left:26px;top:540px;background-image:url(../assets/friend-naples.jpg);background-position:38% 40%;background-size:cover';fw1.innerHTML='<div class="chip">Marek · Naples</div>';phone.appendChild(fw1);
+const fw2=document.createElement('div');fw2.className='fw ph';fw2.style.cssText+='left:276px;top:540px;background-image:url(../assets/friend-home.jpg);background-position:62% 30%;background-size:cover';fw2.innerHTML='<div class="chip">Tomas</div>';phone.appendChild(fw2);
+
+// ---------- mom card (photo) ----------
+const mom=el('','a ph');mom.style.cssText+='background-image:url(../assets/mom.jpg);background-size:cover;background-position:78% 40%;overflow:hidden;z-index:8';
+const dash=el('','a');dash.style.cssText+='height:0;border-top:8px dashed #BFD8FF';
+const km=el('1,230 km','a w');km.style.cssText+='font-size:46px;color:var(--muted);font-weight:900';
+
+// ---------- the tile (carries the whole film) ----------
+const tile=el(`<div class="photo" style="background-image:url(../assets/you.jpg)"></div><div class="fish"><img src="fish-white.png"></div><div class="txt"></div><div class="chip">Anna · 7:58</div>`,'a');tile.id='tile';
+tile.style.zIndex=20;const tPhoto=tile.querySelector('.photo'),tFish=tile.querySelector('.fish'),tTxt=tile.querySelector('.txt'),tChip=tile.querySelector('.chip');
+const vfTime=el('7:58 · good morning','a w');vfTime.style.cssText+='font-size:36px;color:#fff;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.35)';
+const shutter=el('','a');shutter.style.cssText+='width:150px;height:150px;border-radius:50%;background:#fff;border:12px solid var(--blue);box-shadow:0 10px 30px rgba(27,43,75,.2)';
+const clock=el('08:02','a w');clock.style.cssText+='font-size:64px;color:var(--blue)';
+
+// ---------- bar ----------
+const barBg=el('','a');barBg.style.background='#EEF0F3';
+const barYou=el('','a');barYou.style.background='var(--sun)';
+const counter=el('0 s','a w');counter.style.cssText+='font-size:120px;color:var(--ink);font-variant-numeric:tabular-nums';
+
+// ---------- end card ----------
+const mascot=el('<img src="fish-white.png" style="width:66%">','a appicon');mascot.style.cssText+='width:270px;height:270px;border-radius:64px';
+
+const flash=document.getElementById('flash');
+
+// ---------- phone transform per scene ----------
+function phoneP(t){
+  if(t>=3.5&&t<11.7){
+    const a=E.expoOut(inv(t,3.55,4.2));
+    let s=lerp(.86,1,a), o=inv(t,3.55,3.8), y=1010;
+    s=lerp(s,.6,E.expoInOut(inv(t,5.25,6.0)));
+    y+=1500*E.expoIn(inv(t,11.12,11.6));
+    return {x:540,y,s,o,scene:1};
+  }
+  if(t>=20.35&&t<25.4){
+    let s=lerp(.9,1,E.expoOut(inv(t,20.38,20.95))), o=inv(t,20.38,20.6), x=540,y=1030;
+    const p=E.expoInOut(inv(t,23.58,24.3));
+    s=lerp(s,.34,p);x=lerp(x,812,p);y=lerp(y,1400,p);
+    o*=1-inv(t,25.28,25.4);
+    return {x,y,s,o,scene:2};
+  }
+  if(t>=27.55&&t<32.2){
+    let s=lerp(1.02,1.12,E.expoOut(inv(t,27.6,28.3))), o=inv(t,27.6,27.85), y=1040;
+    y+=1500*E.expoIn(inv(t,31.38,31.95));
+    return {x:540,y,s,o,scene:3};
+  }
+  return null;
+}
+const slot=P=>R(P.x,P.y-261*P.s,480*P.s,430*P.s,44*P.s);
+
+// ---------- tile rect per time ----------
+function tileState(t){
+  const small0=R(540,1180,190,190,52);
+  const sm1=R(540,1010,190,190,52);
+  const VF=R(540,960,660,1080,64);
+  const A1=R(230,1000,230,230,115), A2=R(430,1000,230,230,115);
+  const S=R(98,1060,36,100,18);
+  const BTN=R(540,1270,760,150,38);
+  let q,o=1,col='#6CC4F4';
+  if(t<3.55){const s=spring(t-.12);q=small0;q={...q,w:q.w*s,h:q.h*s,r:q.r*s};o=t<.12?0:1}
+  else if(t<11.7){const P=phoneP(t);q=mixR(small0,slot(P),E.expoInOut(inv(t,3.55,4.25)));}
+  else if(t<16.95){o=0;q=small0}
+  else if(t<19.1){const END=R(540,1430,160,160,80);const p=E.expoInOut(inv(t,16.95,17.6));q=mixR(END,sm1,p);col=mixC('#EA2B2B','#6CC4F4',p);
+    const br=1+.02*Math.sin((t-17.6)*3.2)*inv(t,17.6,18);q={...q,w:q.w*br,h:q.h*br}}
+  else if(t<20.4){q=mixR(sm1,VF,E.expoInOut(inv(t,19.1,19.62)));const b=wob(t-19.95,18,9)*.03;q={...q,w:q.w*(1-b),h:q.h*(1-b)}}
+  else if(t<25.3){const P=phoneP(t);const p=E.expoInOut(inv(t,20.4,21.15));q=mixR(VF,slot(P),p);q.y-=110*Math.sin(Math.PI*p);
+    const b=wob(t-21.15,16,6)*.07;q={...q,w:q.w*(1+b),h:q.h*(1-b)}}
+  else if(t<27.6){const P=phoneP(Math.min(t,25.29))||{x:812,y:1400,s:.34};
+    q=mixR(slot(P),A1,E.expoInOut(inv(t,25.3,25.9)));q=mixR(q,A2,E.backOut(inv(t,26.42,27.0)))}
+  else if(t<31.4){const P=phoneP(t);q=mixR(A2,slot(P),E.expoInOut(inv(t,27.6,28.3)))}
+  else if(t<38.2){const P=phoneP(31.39);q=mixR(slot(P),S,E.expoInOut(inv(t,31.4,32.0)));q.y+=0}
+  else{const p=E.expoInOut(inv(t,38.2,38.9));q=mixR(S,BTN,p);col=mixC('#6CC4F4','#1D7CF2',p)}
+  return {q,o,col};
+}
+
+// ---------- camera ----------
+function camera(t){
+  let s=1,fx=540,fy=960,sx=0,sy=0;
+  const shake=(t0,a)=>{const d=t-t0;if(d>0&&d<.6){sx+=a*Math.exp(-8*d)*Math.sin(d*70);sy+=a*.7*Math.exp(-8*d)*Math.cos(d*55)}};
+  shake(7.58,7);shake(8.22,7);shake(8.86,7);shake(9.82,22);shake(21.15,9);shake(40.95,5);
+  // slow push on proof scene, focus on the widget
+  const pp=E.sineInOut(inv(t,28.3,31.4));s*=lerp(1,1.08,pp);fy=lerp(960,760,pp);
+  // gentle settle-in on hook
+  s*=lerp(1.04,1,E.cubicOut(inv(t,0,2.4)));
+  // tiny hand float, zero in holds
+  const hand=inv(t,5.3,9.7)+inv(t,19.1,21.2)*(1-inv(t,21.2,21.5));
+  sx+=hand*4*Math.sin(t*1.3);sy+=hand*3*Math.sin(t*1.7+1);
+  cam.style.transform=`translate(${540+sx}px,${960+sy}px) scale(${s}) translate(${-fx}px,${-fy}px)`;
+}
+
+// ---------- seek ----------
+window.__seek=function(t){
+  camera(t);words(t);
+
+  // hook bubble + strike
+  {const p=E.backOut(inv(t,2.7,3.05)),q=inv(t,3.55,3.8);put(hb,540,760,lerp(.6,1,p)*(1-.2*q),Math.min(1,inv(t,2.7,2.85))*(1-q),-2);
+   const sp=E.expoOut(inv(t,3.12,3.4));strike.style.width=(560*sp)+'px';put(strike,540-280+280*sp,770,1,sp>0?(1-q):0,-4)}
+
+  // chat wall
+  const dim=lerp(1,.45,inv(t,7.5,7.7))*lerp(1,.6,inv(t,9.8,9.9));
+  const wallOut=inv(t,11.05,11.35);
+  for(const {e,b} of WALL){const p=inv(t,b[4],b[4]+.3);
+    put(e,b[2],b[3]+60*E.expoIn(wallOut),lerp(.5,1,E.backOut(p)),Math.min(1,p*4)*dim*(1-wallOut),b[5])}
+  for(const {e,b} of BIG){const d=t-b[4];const s=d<0?0:1+.25*Math.exp(-14*d)+wob(d,20,9)*.04;
+    put(e,b[1],b[2],s,(d<0?0:1)*lerp(1,.55,inv(t,9.8,9.9))*(1-wallOut),b[3])}
+  {const d=t-9.8,p=E.expoOut(inv(t,9.8,9.98));put(stamp,540,990,lerp(2.4,1,p)*(1+wob(d,22,10)*.03),(d<0?0:Math.min(1,p*2))*(1-inv(t,11.1,11.3)),-7)}
+
+  // chat card
+  {const ci=E.expoOut(inv(t,11.4,11.85)),co=inv(t,16.95,17.3);const o=inv(t,11.4,11.6)*(1-co);
+   put(card,540,1100+80*(1-ci),lerp(.94,1,ci),o);
+   const chatO=o*(1-inv(t,14.9,15.15));
+   put(chead,540-260,780+80*(1-ci),1,chatO);
+   const typed='all good'.slice(0,Math.floor(clamp((t-12.88)/.56)*8.999));
+   input.querySelector('.it').textContent=t>=13.6?'':typed;
+   input.querySelector('.caret').style.opacity=(Math.floor(t*2.4)%2===0||(t>12.85&&t<13.6))?1:0;
+   put(input,540,1390+80*(1-ci),1,chatO);
+   {const p=E.backOut(inv(t,13.6,13.9));put(mine,770,1000,lerp(.5,1,p),Math.min(1,inv(t,13.6,13.7))*chatO)}
+   {const p=E.backOut(inv(t,14.22,14.5));put(okb,240,1150,lerp(.5,1,p),Math.min(1,inv(t,14.22,14.32))*chatO);put(readl,780,1095,1,inv(t,14.45,14.6)*chatO)}
+   // call screen
+   const callO=inv(t,14.95,15.2)*(1-co);
+   put(cav,540,1000,lerp(.85,1,E.backOut(inv(t,14.95,15.35))),callO);
+   const ringing=t<16.15;
+   rings.forEach((r,i)=>{const ph=((t-15.0)*.9+i/3)%1;put(r,540,1000,1+ph*.9,ringing?callO*(1-ph)*.6:0)});
+   put(cname,540,1205,1,callO);
+   cstat.textContent=t<16.15?'calling'+'.'.repeat(1+Math.floor((t*3)%3)):'no answer';
+   cstat.style.color=t<16.15?'var(--muted)':'var(--red)';
+   put(cstat,540,1275,1+(t>=16.15?wob(t-16.15,20,8)*.08:0),callO);
+   rect(endb,R(540,1430,160,160,80),t>=16.95?0:callO);
+  }
+
+  // phone
+  {const P=phoneP(t);
+   if(!P){put(phone,0,0,1,0)}else{
+     put(phone,P.x,P.y,P.s,P.o);
+     // wallpaper: scene 2 runs the day
+     let c1='#DDEBFF',c2='#F7FAFF',time='7:30';
+     if(P.scene===2||P.scene===3){
+       const day=P.scene===3?0:inv(t,21.8,23.4);
+       const mins=Math.round(lerp(8*60+2,22*60+14,day));
+       time=`${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}`;
+       const K=[[0,'#FFE7C2','#DDEBFF'],[.35,'#BFE0FF','#EEF6FF'],[.7,'#F6A77C','#7C6FD6'],[1,'#2A3A6E','#1B2B4B']];
+       let k=0;while(k<K.length-2&&day>K[k+1][0])k++;
+       const p=inv(day,K[k][0],K[k+1][0]);c1=mixC(K[k][1],K[k+1][1],p);c2=mixC(K[k][2],K[k+1][2],p);
+       stat.style.color=day>.62?'#fff':'#1B2B4B';
+       clock.textContent=time.padStart(5,'0');
+     }
+     wall.style.background=`linear-gradient(170deg,${c1},${c2})`;
+     stat.textContent=time;
+     const fwO=P.scene===3?1:0;
+     fw1.style.opacity=fwO*inv(t,28.55,28.8);fw2.style.opacity=fwO*inv(t,28.75,29.0);
+     fw1.style.transform=`scale(${lerp(.6,1,E.backOut(inv(t,28.55,28.9)))})`;fw2.style.transform=`scale(${lerp(.6,1,E.backOut(inv(t,28.75,29.1)))})`;
+     icons.forEach(({d,row})=>d.style.opacity=(row===0&&P.scene===3)?0:.85);
+   }}
+  put(clock,540,385,1,inv(t,21.85,22.05)*(1-inv(t,23.5,23.65)));
+
+  // mom card -> avatar
+  {let q=R(540,930,880,1240,60),o=0;
+   if(t>=23.6&&t<28.2){const a=E.expoOut(inv(t,23.6,24.2));q={...q,w:q.w*lerp(.9,1,a),h:q.h*lerp(.9,1,a)};o=inv(t,23.6,23.85);
+     q=mixR(q,R(850,1000,230,230,115),E.expoInOut(inv(t,25.3,25.9)));
+     q=mixR(q,R(650,1000,230,230,115),E.backOut(inv(t,26.42,27.0)));
+     o*=1-inv(t,27.6,27.9);}
+   rect(mom,q,o);
+   {const m=E.expoInOut(inv(t,25.3,25.9));const k=Math.max(q.w/1688,q.h/1125)*lerp(1,2.4,m);
+    mom.style.backgroundSize=`${1688*k}px ${1125*k}px`;mom.style.backgroundPosition=`${lerp(60,48.7,m)}% ${lerp(40,6,m)}%`;}
+  }
+  // dashed line + km
+  {const xa=lerp(230,430,E.backOut(inv(t,26.42,27.0)))+115,xb=lerp(850,650,E.backOut(inv(t,26.42,27.0)))-115;
+   const o=inv(t,25.8,26.0)*(1-inv(t,27.5,27.65));
+   dash.style.width=Math.max(0,xb-xa)+'px';put(dash,(xa+xb)/2,1000,1,xb-xa>4?o:0);
+   put(km,540,840,1,o)}
+
+  // tile
+  {const {q,o,col}=tileState(t);rect(tile,q,o);tile.style.background=col;
+   const photoO=inv(t,19.1,19.4)*(1-inv(t,31.45,31.8));
+   tPhoto.style.opacity=photoO;tFish.style.opacity=1-inv(t,19.1,19.3)+(t>=38.2?0:0);
+   if(t>16.9&&t<17.6)tFish.style.opacity=inv(t,17.2,17.6);
+   if(t>=31.4)tFish.style.opacity=0;
+   tChip.style.opacity=(inv(t,21.25,21.45)*(1-inv(t,23.5,23.6)))+(inv(t,28.35,28.55)*(1-inv(t,31.4,31.5)));
+   tTxt.textContent='JOIN THE WAITLIST';tTxt.style.opacity=inv(t,38.85,39.05);
+   // button: 3D shadow + press
+   const press=t>=40.9&&t<41.15?1:0, sh=inv(t,38.7,38.9);
+   tile.style.boxShadow=sh?`0 ${lerp(10,3,press)*sh}px 0 #1559C0`:'none';
+   if(press){tile.style.transform+=` translate(0,7px)`}
+  }
+  put(vfTime,540,500,1,inv(t,19.45,19.65)*(1-inv(t,20.38,20.5)));
+  put(shutter,540,1620,lerp(.6,1,E.backOut(inv(t,19.4,19.7)))*(t>19.9&&t<20.05?.88:1),inv(t,19.4,19.55)*(1-inv(t,20.38,20.5)));
+  flash.style.opacity=t<19.95?0:.85*Math.exp(-(t-19.95)*7);
+
+  // bar
+  {const o=inv(t,31.85,32.1)*(1-inv(t,38.1,38.3));
+   rect(barBg,R(540,1060,900,100,50),o);
+   const f=E.cubicOut(inv(t,33.25,35.1));const x0=126,x1=990;
+   rect(barYou,R((x0+lerp(x0,x1,f))/2,1060,(x1-x0)*f,100,f>0?50:0),f>0?o:0);
+   counter.textContent=Math.round(86399*f).toLocaleString('en-US')+' s';
+   put(counter,540,1250,1,inv(t,33.25,33.4)*(1-inv(t,38.1,38.3)));
+  }
+  // end card
+  {const d=t-38.4;put(mascot,540,640+Math.sin(t*2.2)*6*inv(t,39,39.5),spring(d,10,.35),d>0?1:0,Math.sin(t*1.6)*3*inv(t,39,39.5))}
+};
+window.__T=45.5;
+window.__ready=document.fonts.ready.then(()=>Promise.all([...['../assets/you.jpg','../assets/mom.jpg','../assets/friend-naples.jpg','../assets/friend-home.jpg','fish-white.png']].map(s=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=s}))));
+const qs=new URLSearchParams(location.search);
+if(qs.has('t'))window.__ready.then(()=>__seek(parseFloat(qs.get('t'))));
+if(qs.has('play')){const t0=performance.now();(function f(){__seek(((performance.now()-t0)/1000)%__T);requestAnimationFrame(f)})()}
+</script>
+</body></html>

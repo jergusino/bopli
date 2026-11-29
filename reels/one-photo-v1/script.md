@@ -1,0 +1,82 @@
+# Bopli reel — "One photo" (v1)
+
+Remake of a reference reel (t1mline, "Claude as a director", 60 s, 16:9).
+Same story shape, rewritten for Bopli. Format: 9:16, 1080×1920, ~50 s, English VO.
+
+## How the reference is built → how this one maps
+
+| # | Reference beat | Bopli beat |
+|---|---|---|
+| 1 | Hook: "What if Claude could make this? Not as an editor — as a director." | "What if your mom could see you all day? Not in a chat. On her home screen." |
+| 2 | Corkboard of comments: "what's the prompt?" → stamp **WRONG QUESTION** | Wall of family-chat bubbles: "how are you?", "all good?", "send a pic!" → stamp **WRONG QUESTION** |
+| 3 | "There is no magic prompt" → typed prompts give slop / "Thinking…" | "There's no perfect text" → "all good" → "ok", a call nobody picks up |
+| 4 | "The difference? A director." → 01 script, 02 storyboard … | "The difference? One photo." → 01 snap, 02 widget, 03 all day |
+| 5 | "SAME AI, different DIRECTOR." | "SAME MILES, way CLOSER." |
+| 6 | Proof: "made with that exact skill" | Proof: mom's home screen, 8:02, you with your coffee |
+| 7 | 75 % skill / 25 % you | 1 second Bopli / 86,399 seconds you |
+| 8 | CTA: comment, first 100 free | CTA: coming to iPhone, join the waitlist, link in bio |
+
+## Voiceover
+
+1. What if your mom could see you… all day?
+2. Not in a chat. Right on her home screen.
+3. Every family chat asks the same thing.
+4. "How are you?" "All good?" "Send a pic!"
+5. Wrong question.
+6. There's no perfect text.
+7. You type "all good." They read "okay."
+8. You call. Nobody picks up.
+9. The difference? One photo.
+10. Snap it in the morning.
+11. It lands in their widget.
+12. And it stays there. All day.
+13. Like being in the room.
+14. Same miles apart. Way closer.
+15. Mom's home screen, 8:02. You, with your coffee.
+16. Bopli takes one second.
+17. The other 86,399? You just live your day.
+18. Bopli is coming to iPhone. Join the waitlist — link in bio.
+
+## Concept
+
+**One photo carries the whole film.** A blue rounded square (the Bopli widget shape) is the
+thing that survives every cut: it is the chat bubble that gets stamped, the camera shutter,
+the photo that flies into the widget, the timer that counts the day, and the button in the end card.
+
+Look: Bopli brand — white ground, blue `#1D7CF2`, ink `#3C3C3C`, Nunito 800, the fish mascot.
+Small elements, big white ground. Hard-cut bursts only on the chat bubbles and the stamp.
+
+## On-screen text (big type)
+
+- WHAT IF… / ALL DAY?
+- WRONG QUESTION (stamp)
+- NO PERFECT TEXT
+- THE DIFFERENCE? / ONE PHOTO.
+- 01 SNAP · 02 WIDGET · 03 ALL DAY
+- SAME MILES, / way CLOSER.
+- 1 s BOPLI · 86,399 s YOU
+- Bopli · Coming to iPhone · Join the waitlist · bopli.jergusino.com
+
+## Production
+
+- **Render:** `reel-one-photo-v1.mp4`, 1080×1920, 30 fps, H.264 + AAC, loudness −14 LUFS.
+- **Composition:** `src/comp.html`, one HTML file where every frame is `__seek(t)`. Captured with
+  Playwright at 120 fps (`src/render.js`), 2-of-4 frame blend = 180° shutter motion blur, out at 30 fps.
+- **Voiceover:** Kokoro TTS (open model, voice `af_heart`, speed 1.05), `src/vo.py`. "Bopli" is spelled
+  `Bop-lee` for the TTS so it says BOP-lee. Timings in `vo-timings-v1.json`.
+- **Sound:** `src/score.py`, all synthesised (no third-party music): C–Am–F–G bed at 96 bpm, ducked under
+  the VO, silence before "One photo", plus pops, whooshes, stamp thud, shutter, ticks.
+- **Photos:** Adobe Stock, free tier, licensed on the Adobe account:
+  569336104 (you, selfie with coffee), 156878050 (Marek, Naples), 485090004 (Tomas), 327236062 (mom).
+- **Brand:** app icon = white fish on `#6CC4F4`; text accent and button `#1D7CF2`; Nunito.
+
+## Caption (Instagram)
+
+What if your family could see you all day — without one more "all good?" text?
+
+Bopli: one photo in the morning. It sits on your family's home screen all day.
+Coming to iPhone. Join the waitlist — link in bio.
+
+Send this to someone who lives far from home.
+
+#bopli #longdistancefamily #homescreenwidget #iphonewidget #familytime
