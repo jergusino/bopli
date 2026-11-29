@@ -1,40 +1,40 @@
-# Sound effects used (all CC0, by Kenney, www.kenney.nl). Paths are inside these GitHub mirrors:
-# Calinou/kenney-interface-sounds, Boyquotes/kenney-impact-sounds-for-godot, zuujis-cc0/opengameart-kenney-sound-effect
-boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_punch_medium_002.ogg
-boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_000.ogg
-boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_001.ogg
-boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_soft_heavy_002.ogg
-boyquotes/kenney-impact-sounds-for-godot/addons/kenney impact sounds/impact_wood_heavy_002.ogg
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_001.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_002.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_003.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/click_005.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/close_003.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/confirmation_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_001.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_002.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_003.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/drop_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/glass_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_002.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_005.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_006.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/maximize_007.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/minimize_005.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/pluck_001.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/pluck_002.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/scratch_004.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/switch_003.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_001.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_002.wav
-calinou/kenney-interface-sounds/addons/kenney_interface_sounds/tick_004.wav
-zuujis-cc0/opengameart-kenney-sound-effect/50-rpg-sound-effects/RPGsounds_Kenney/OGG/metalLatch.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-place-2.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-1.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-2.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-3.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-5.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/card-slide-7.ogg
-zuujis-cc0/opengameart-kenney-sound-effect/54-casino-sound-effects-cards-dice-chips/kenney_casino-audio/Audio/chips-stack-3.ogg
+# Sound effects used: SoundKit by Soundza, CC0 1.0, non-AI recordings (https://github.com/soundza/soundkit).
+# No music. Name (title, times used) and source page:
+air-whoosh  (Air Whoosh, x4)  https://soundza.com/sound/air-whoosh
+bright-cloth-swish  (Bright Cloth Swish, x1)  https://soundza.com/sound/bright-cloth-swish
+bubble-1  (Bubble 1, x2)  https://soundza.com/sound/bubble-1
+bubble-pop-ui-tap  (Bubble Pop UI Tap, x4)  https://soundza.com/sound/bubble-pop-ui-tap
+camera-shutter-snap  (Camera Shutter Snap, x1)  https://soundza.com/sound/camera-shutter-snap
+clean-mouth-pop  (Clean Mouth Pop, x5)  https://soundza.com/sound/clean-mouth-pop
+clicky-keyboard-click  (Clicky Keyboard Click, x2)  https://soundza.com/sound/clicky-keyboard-click
+compressed-air-whoosh  (Compressed Air Whoosh, x1)  https://soundza.com/sound/compressed-air-whoosh
+computer-keyboard-click  (Computer Keyboard Click, x2)  https://soundza.com/sound/computer-keyboard-click
+crisp-block-click  (Crisp Block Click, x1)  https://soundza.com/sound/crisp-block-click
+crisp-mouth-pop  (Crisp Mouth Pop, x3)  https://soundza.com/sound/crisp-mouth-pop
+crystalline-shimmer-sting  (Crystalline Shimmer Sting, x1)  https://soundza.com/sound/crystalline-shimmer-sting
+deep-bass-thump  (Deep Bass Thump, x3)  https://soundza.com/sound/deep-bass-thump
+drop-1  (Drop 1, x1)  https://soundza.com/sound/drop-1
+drop-2  (Drop 2, x1)  https://soundza.com/sound/drop-2
+error-notification-tone  (Error Notification Tone, x1)  https://soundza.com/sound/error-notification-tone
+fast-ascend-riser  (Fast Ascend Riser, x1)  https://soundza.com/sound/fast-ascend-riser
+fast-cloth-swish  (Fast Cloth Swish, x1)  https://soundza.com/sound/fast-cloth-swish
+fast-cloth-whoosh  (Fast Cloth Whoosh, x2)  https://soundza.com/sound/fast-cloth-whoosh
+glass-3  (Glass 3, x1)  https://soundza.com/sound/glass-3
+glass-ding  (Glass Ding, x1)  https://soundza.com/sound/glass-ding
+hit-4  (Hit 4, x3)  https://soundza.com/sound/hit-4
+light-rope-whoosh  (Light Rope Whoosh, x1)  https://soundza.com/sound/light-rope-whoosh
+low-bubble-pop  (Low Bubble Pop, x2)  https://soundza.com/sound/low-bubble-pop
+mechanical-keyboard-keystroke  (Mechanical Keyboard Keystroke, x2)  https://soundza.com/sound/mechanical-keyboard-keystroke
+mouse-click-crisp  (Mouse Click Crisp, x2)  https://soundza.com/sound/mouse-click-crisp
+mouth-bubble-pop-2  (Mouth Bubble Pop 2, x3)  https://soundza.com/sound/mouth-bubble-pop-2
+plop-2  (Plop 2, x2)  https://soundza.com/sound/plop-2
+pop-up-notification-chime  (Pop-Up Notification Chime, x1)  https://soundza.com/sound/pop-up-notification-chime
+punch-swish  (Crisp Punch Swish, x1)  https://soundza.com/sound/punch-swish
+reverse-impact-riser  (High Reverse Impact Riser, x1)  https://soundza.com/sound/reverse-impact-riser
+short-pop  (Pop 1, x2)  https://soundza.com/sound/short-pop
+soft-keyboard-click  (Soft Keyboard Click, x2)  https://soundza.com/sound/soft-keyboard-click
+soft-ui-tap  (Soft UI Tap, x3)  https://soundza.com/sound/soft-ui-tap
+super-slow-whoosh  (Super Slow Whoosh, x2)  https://soundza.com/sound/super-slow-whoosh
+swipe-ui-transition  (Swipe UI Transition, x1)  https://soundza.com/sound/swipe-ui-transition
+tick-1  (Tick 1, x55)  https://soundza.com/sound/tick-1
+waterdrop-ui-click  (Waterdrop UI Click, x1)  https://soundza.com/sound/waterdrop-ui-click

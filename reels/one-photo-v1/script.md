@@ -1,4 +1,4 @@
-# Bopli reel — "One photo" (v2)
+# Bopli reel — "One photo" (v3)
 
 Remake of a reference reel (t1mline, "Claude as a director", 60 s, 16:9).
 Same story shape, rewritten for Bopli. Format: 9:16, 1080×1920, ~50 s, English VO.
@@ -61,14 +61,15 @@ Small elements, big white ground. Hard-cut bursts only on the chat bubbles and t
 
 ## Production
 
-- **Render:** `reel-one-photo-v2.mp4`, 1080×1920, 30 fps, H.264 + AAC, loudness −14 LUFS.
+- **Render:** `reel-one-photo-v3.mp4`, 1080×1920, 30 fps, H.264 + AAC, loudness −14 LUFS.
 - **Composition:** `src/comp.html`, one HTML file where every frame is `__seek(t)`. Captured with
   Playwright at 120 fps (`src/render.js`), 2-of-4 frame blend = 180° shutter motion blur, out at 30 fps.
 - **Voiceover:** Kokoro TTS (open model, voice `af_heart`, speed 1.05), `src/vo.py`. "Bopli" is spelled
   `Bop-lee` for the TTS so it says BOP-lee. Timings in `vo-timings-v2.json`.
-- **Sound:** `src/score.py`. No music. Recorded CC0 sound effects from Kenney packs (interface, impact,
-  casino, RPG), placed on the picture's cues with gain and pan only: no synthesis, no reverb.
-  Full list in `sfx-credits.txt`. No phone-ring recording was available, so the call has no ring sound.
+- **Sound:** `src/score.py`. No music. Recorded sound effects from SoundKit by Soundza (CC0, non-AI):
+  air and cloth whooshes, mouth and bubble pops, keyboard and mouse clicks, a camera shutter, bass thumps,
+  a short riser and a logo sting, matched to the reference reels' style (whoosh / riser / impact / pop / click).
+  Each sound is placed on its marked hit point, loudness-matched, gain and pan only. List in `sfx-credits.txt`.
 - **Photos:** Adobe Stock, free tier, licensed on the Adobe account:
   569336104 (you, selfie with coffee), 156878050 (Marek, Naples), 485090004 (Tomas), 327236062 (mom).
 - **Brand:** app icon = white fish on `#6CC4F4`; text accent and button `#1D7CF2`; Nunito.
