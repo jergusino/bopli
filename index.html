@@ -71,6 +71,7 @@ document.querySelectorAll("form.join").forEach(f => f.addEventListener("submit",
   btn.disabled = true;
   try {
     const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, web: f.web.value }) });
+    if (res.status === 429) { msg.textContent = "Priveľa pokusov. Skús to o minútu."; msg.classList.add("err"); return; }
     if (!res.ok) throw new Error(res.status);
     f.reset();
     msg.textContent = "Ďakujeme! Si na zozname. Ozveme sa, keď bude appka pripravená.";

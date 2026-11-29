@@ -1,5 +1,6 @@
 // Kľúčenka waitlist API: POST /join {email, web} -> stores the email in D1.
-const ALLOWED_ORIGINS = ["https://jergusino.github.io"];
+// Keep in sync with where the page is served (see ../CNAME).
+const ALLOWED_ORIGINS = ["https://bopli.jergusino.com", "https://jergusino.github.io"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const json = (body, status, headers) =>
@@ -23,6 +24,14 @@ export default {
     if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, cors);
     if (!allowed) return json({ ok: false, error: "forbidden" }, 403, cors);
 
+    // Origin is easy to fake outside a browser, so also cap signups per IP.
+    if (env.LIMITER) {
+      const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+      const { success } = await env.LIMITER.limit({ key: ip });
+      if (!success) return json({ ok: false, error: "rate_limited" }, 429, cors);
+    }
+
+    if (Number(req.headers.get("Content-Length") || 0) > 1024) return json({ ok: false, error: "too_large" }, 413, cors);
     const text = await req.text();
     if (text.length > 1024) return json({ ok: false, error: "too_large" }, 413, cors);
     let data;
