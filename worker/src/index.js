@@ -1,4 +1,4 @@
-// Kľúčenka waitlist API: POST /join {email, web} -> stores the email in D1.
+// Bopli waitlist API: POST /join {email, web} -> stores the email in D1.
 // Keep in sync with where the page is served (see ../CNAME).
 const ALLOWED_ORIGINS = ["https://bopli.jergusino.com", "https://jergusino.github.io"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

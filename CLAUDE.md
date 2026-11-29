@@ -4,7 +4,7 @@ Waitlist landing page for Bopli, a photo-a-day iPhone widget app. Copy is in Slo
 
 ## Layout
 - `index.html`: the whole site (inline CSS + JS, no build). Served by GitHub Pages at `bopli.jergusino.com` (`CNAME`).
-- `worker/`: Cloudflare Worker `klucenka-waitlist` + D1 db `klucenka-waitlist`. `POST /join {email, web}`.
+- `worker/`: Cloudflare Worker `klucenka-waitlist` + D1 db `bopli-waitlist`. `POST /join {email, web}`.
 - `design/`: mascot drafts. Current mascot = blue fish, inlined as SVG in `index.html` and the favicon.
 
 ## Rules
